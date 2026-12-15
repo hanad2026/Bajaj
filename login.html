@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bajaj Delivery - Soo Gal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+    .card {
+      background: #1f2937;
+      padding: 24px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 22px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #111827;
+      color: #fff;
+      font-size: 14px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    button {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-login {
+      background: #2563eb;
+      color: #fff;
+    }
+    .btn-signup {
+      background: #059669;
+      color: #fff;
+    }
+    .btn-google {
+      background: #ffffff;
+      color: #111827;
+      margin-bottom: 12px;
+    }
+    #status {
+      font-size: 13px;
+      color: #93c5fd;
+      min-height: 18px;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Soo Gal / Is-diiwaangeli</h2>
+
+    <input type="email" id="email" placeholder="Gali email-kaaga" autocomplete="email" />
+    <input type="password" id="password" placeholder="Gali password-ka (ugu yaraan 6 xaraf)" autocomplete="current-password" />
+
+    <div class="btn-row">
+      <button class="btn-login" id="loginBtn" type="button">Soo Gal</button>
+      <button class="btn-signup" id="signupBtn" type="button">Akoon Cusub</button>
+    </div>
+
+    <button class="btn-google" id="googleBtn" type="button">Ku soo gal Google</button>
+    <p id="status"></p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+    // Ku dheji firebaseConfig-gaaga rasmigaa ee mashruuca bajaj-delivry halkan:
+    const firebaseConfig = {
+      apiKey: "KU_DHEJI_API_KEY_GAAGA",
+      authDomain: "bajaj-delivry.firebaseapp.com",
+      projectId: "bajaj-delivry",
+      storageBucket: "bajaj-delivry.firebasestorage.app",
+      messagingSenderId: "535651112095",
+      appId: "KU_DHEJI_APP_ID_GAAGA"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    // Bogga loo wareegayo marka uu qofku soo galo:
+    const TARGET_PAGE = "index.html";
+
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const loginBtn = document.getElementById("loginBtn");
+    const signupBtn = document.getElementById("signupBtn");
+    const googleBtn = document.getElementById("googleBtn");
+    const statusEl = document.getElementById("status");
+
+    function showMessage(msg, isError = false) {
+      statusEl.style.color = isError ? "#fca5a5" : "#93c5fd";
+      statusEl.textContent = msg;
+    }
+
+    // Haddii uu qofku horay u soo galay, toos ugu dir bogga app-ka:
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        window.location.replace(TARGET_PAGE);
+      }
+    });
+
+    signupBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) {
+        return showMessage("Fadlan geli email iyo password.", true);
+      }
+      try {
+        showMessage("Waa la samaynayaa akoonka...");
+        await createUserWithEmailAndPassword(auth, email, password);
+        window.location.replace(TARGET_PAGE);
+      } catch (err) {
+        showMessage("Qalad: " + err.message, true);
+      }
+    });
+
+    loginBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) {
+        return showMessage("Fadlan geli email iyo password.", true);
+      }
+      try {
+        showMessage("Waa lagaa soo gelinayaa...");
+        await signInWithEmailAndPassword(auth, email, password);
+        window.location.replace(TARGET_PAGE);
+      } catch (err) {
+        showMessage("Qalad: " + err.message, true);
+      }
+    });
+
+    googleBtn.addEventListener("click", async () => {
+      try {
+        showMessage("Waa la furayaa Google Sign-in...");
+        await signInWithPopup(auth, googleProvider);
+        window.location.replace(TARGET_PAGE);
+      } catch (err) {
+        showMessage("Qalad Google ah: " + err.message, true);
+      }
+    });
+  </script>
+</body>
+</html>
+```[span_0](start_span)[span_0](end_span)
+
+---
+
+### 2. Ilaalinta Bogga Gudaha (`index.html`) + Badhan Ka-bixid (`Sign Out`)
+Ku dar `<script type="module">` hoos ku qoran dhammaadka boggaaga `index.html` (ka hor `</body>`) si qof aan soo gelin uu toos ugu laabto `login.html`, qofkii soo galayna uu u arko magaciisa/email-kiisa ugana bixi karo:
+
+```html
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "KU_DHEJI_API_KEY_GAAGA",
+    authDomain: "bajaj-delivry.firebaseapp.com",
+    projectId: "bajaj-delivry",
+    storageBucket: "bajaj-delivry.firebasestorage.app",
+    messagingSenderId: "535651112095",
+    appId: "KU_DHEJI_APP_ID_GAAGA"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      // Haddii uusan soo gelin, ku celi bogga login-ka:
+      window.location.replace("login.html");
+    } else {
+      console.log("Isticmaale soo galay:", user.email);
+      // Haddii aad leedahay meel magaca lagu qoro (tusaale <span id="userEmail"></span>):
+      const emailLabel = document.getElementById("userEmail");
+      if (emailLabel) emailLabel.textContent = user.email;
+    }
+  });
+
+  // Haddii aad leedahay badhan Sign Out ah (tusaale <button id="logoutBtn">Ka Bax</button>):
+  const logoutBtn = document.getElementById("logoutBtn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.replace("login.html");
+    });
+  }
+</script>
+```[span_1](start_span)[span_1](end_span)
+
+---
+
+### Sida aad u habaynayso faylashaada
+* **Labada fayl isku meel dhig:** Ku kaydi `login.html` iyo `index.html` isla folder-ka (sida root-ka GitHub repository-gaaga).
+* **Ku buuxi furayaasha:** Geli `apiKey` iyo `appId` saxda ah labada meeloodba (`login.html` iyo `index.html`)[span_2](start_span)[span_2](end_span).
+* **Domain-ka:** Hubi in domain-kaaga (tusaale `username.github.io`) uu ku jiro **Firebase Console → Authentication → Settings → Authorized domains** si Google sign-in uu u shaqeeyo.
+
+Ma rabtaa inaan kuu daro bogga **Forgot Password (Reset Password)** si qofkii hilmaama password-ka uu email ku soo ceshado?
